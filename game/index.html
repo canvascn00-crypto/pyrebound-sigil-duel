@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PYREBOUND — Sigil Duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="backdrop"></div>
+  <canvas id="fx-canvas" width="1280" height="800"></canvas>
+
+  <!-- opponent zone -->
+  <section id="foe-zone" aria-label="Opponent">
+    <div id="foe-portrait" class="portrait foe">
+      <div class="portrait-face" id="foe-face">♞</div>
+      <div class="portrait-name" id="foe-name">MORVANE</div>
+      <div class="portrait-title" id="foe-title">the Ash Herald</div>
+    </div>
+    <div id="foe-bars">
+      <div class="bar-row">
+        <span class="bar-label hp-label">♥ <b id="foe-hp-num">34</b></span>
+        <div class="bar hp-bar"><div id="foe-hp-fill" class="bar-fill foe-fill"></div></div>
+        <span class="shield-chip" id="foe-shield-chip">◆ 0</span>
+      </div>
+      <div id="intent-banner" title="The foe's telegraphed move. Counter it before you end your turn.">
+        <span id="intent-icon">▲</span>
+        <span id="intent-text">INTENT: Ember Lance for 9</span>
+        <span id="intent-hint">counter it!</span>
+      </div>
+    </div>
+    <div id="brand-wordmark" class="hidden" aria-hidden="true"><span class="brand-sigil">✦</span><span class="brand-name">PYREBOUND</span><span class="brand-sigil">✦</span></div>
+    <div id="foe-hand" aria-label="Opponent hand"></div>
+    <div id="foe-deck" class="deck-pile" title="Foe deck"><span id="foe-deck-count">18</span></div>
+  </section>
+
+  <!-- middle table -->
+  <section id="table-zone" aria-label="Table">
+    <div id="foe-sigils" class="sigil-row" aria-label="Foe sigils"></div>
+    <div id="center-strip">
+      <div id="turn-badge">TURN 1</div>
+      <div id="combo-meter" title="Chain cards of one element, or alternate elements for Resonance">
+        <span id="combo-label">COMBO</span>
+        <span id="combo-pips"></span>
+        <span id="combo-text">play a card</span>
+      </div>
+      <div id="score-badge">SCORE <b id="score-num">0</b></div>
+      <div id="level-badge">DUEL <b id="level-num">1</b> · WINS <b id="wins-num">0</b></div>
+    </div>
+    <div id="player-sigils" class="sigil-row" aria-label="Your sigils"></div>
+    <div id="log-line" aria-live="polite">Your move. Chain one element for power, or alternate for Resonance energy.</div>
+  </section>
+
+  <!-- player zone -->
+  <section id="player-zone" aria-label="You">
+    <div id="player-portrait" class="portrait you">
+      <div class="portrait-face">✦</div>
+      <div class="portrait-name">YOU</div>
+      <div class="portrait-title">the Sigilbinder</div>
+    </div>
+    <div id="player-bars">
+      <div class="bar-row">
+        <span class="bar-label hp-label">♥ <b id="player-hp-num">30</b></span>
+        <div class="bar hp-bar"><div id="player-hp-fill" class="bar-fill you-fill"></div></div>
+        <span class="shield-chip" id="player-shield-chip">◆ 0</span>
+      </div>
+      <div id="energy-row" title="Energy refills each turn and grows as the duel heats up">
+        <span id="energy-label">ENERGY</span>
+        <span id="energy-orbs"></span>
+        <span id="trap-chip" class="hidden">★ TRAP SET</span>
+      </div>
+    </div>
+    <div id="player-hand" aria-label="Your hand"></div>
+    <div id="player-deck" class="deck-pile" title="Your deck"><span id="player-deck-count">18</span></div>
+    <button id="end-turn-btn" type="button">END TURN ▸<small>Space</small></button>
+    <button id="mute-btn" type="button" title="Toggle sound (M)">♪</button>
+  </section>
+
+  <div id="played-card-slot"></div>
+  <div id="floaters"></div>
+  <div id="vignette"></div>
+
+  <!-- title screen -->
+  <section id="title-screen" class="overlay">
+    <div class="title-sigil">✦ ▲ ◆ ● ★ ✦</div>
+    <h1 id="game-title">PYREBOUND</h1>
+    <div id="game-subtitle">S I G I L &nbsp; D U E L</div>
+    <p id="title-blurb">A duel of telegraphed blows. Read the foe's <b>INTENT</b>, then answer it:
+      <span class="c-strike">▲ strike</span> first, <span class="c-ward">◆ ward</span> the blow,
+      <span class="c-trick">● unravel</span> it, or set a <span class="c-trap">★ trap</span> and send it back.</p>
+    <div id="title-rules">
+      <div><b>CHAIN</b><span>same element in a row: +2 power each link</span></div>
+      <div><b>RESONANCE</b><span>alternate elements: +1 energy back</span></div>
+      <div><b>SIGILS</b><span>gold cards stay on the table and keep working</span></div>
+      <div><b>ASCEND</b><span>win, and a stronger herald takes the seat</span></div>
+    </div>
+    <button id="start-btn" type="button">▶ &nbsp;BEGIN THE DUEL</button>
+    <div id="title-keys">Mouse or keys <b>1–7</b> play a card · <b>Space</b> end turn · <b>M</b> mute · <b>Enter</b> start</div>
+    <div id="title-fan"></div>
+  </section>
+
+  <!-- end screen -->
+  <section id="end-screen" class="overlay hidden">
+    <div id="end-sigil">✦</div>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-blurb">The herald kneels.</p>
+    <div id="end-stats"></div>
+    <button id="again-btn" type="button">▶ &nbsp;NEXT DUEL</button>
+    <div id="title-keys-2">Press <b>Enter</b> to continue</div>
+  </section>
+
+  <div id="test-result" class="hidden"></div>
+</div>
+<noscript><p style="position:absolute;inset:40% 20%;text-align:center;font-size:22px">PYREBOUND needs JavaScript to deal the cards.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
